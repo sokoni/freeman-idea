@@ -52,19 +52,50 @@ class UserResponse(BaseModel):
     is_verified: bool = False
     is_active: bool = True
 
-# STUDENT & ACADEMIC SCHEMAS
+# STUDENT DASHBOARD SCHEMAS
+class Bill(BaseModel):
+    id: str
+    name: str
+    amount: float
+    due_date: date
+    is_paid: bool = False
+
+class FinancialGoal(BaseModel):
+    id: str
+    title: str
+    target_amount: float
+    current_amount: float
+    deadline: date
+    category: str
+
+class NotificationAlert(BaseModel):
+    id: str
+    title: str
+    message: str
+    type: str
+    created_at: datetime
+    is_read: bool = False
+
+class AIChatHistoryItem(BaseModel):
+    id: str
+    question: str
+    answer: str
+    timestamp: datetime
+
 class StudentProfile(BaseModel):
     id: str
     full_name: str
     email: str
     major: str
     academic_year: str
+    university_name: str = "State University"
     monthly_income: float
     monthly_expenses: float
     financial_aid_total: float
     savings_goal: float
     current_savings: float
     financial_success_score: int
+    upcoming_bills: List[Bill]
 
 class AICoachQuery(BaseModel):
     student_id: str
