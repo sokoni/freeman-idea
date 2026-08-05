@@ -1,0 +1,76 @@
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+@layer base {
+  :root {
+    --background: 216 45% 98%;
+    --foreground: 216 50% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 216 50% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 216 50% 10%;
+    --primary: 154 50% 36%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 44 100% 48%;
+    --secondary-foreground: 216 50% 10%;
+    --muted: 216 20% 90%;
+    --muted-foreground: 216 20% 40%;
+    --border: 216 20% 85%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 216 60% 7%;
+    --foreground: 0 0% 98%;
+    --card: 216 50% 12%;
+    --card-foreground: 0 0% 98%;
+    --popover: 216 50% 12%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 154 50% 36%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 44 100% 48%;
+    --secondary-foreground: 216 50% 10%;
+    --muted: 216 30% 18%;
+    --muted-foreground: 216 20% 65%;
+    --border: 216 30% 20%;
+  }
+}
+
+@layer utilities {
+  .glass-card {
+    background: rgba(15, 45, 82, 0.45);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  
+  .dark .glass-card {
+    background: rgba(7, 23, 43, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .light .glass-card {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(15, 45, 82, 0.12);
+  }
+
+  .text-gradient {
+    background: linear-gradient(135deg, #3DA86B, #FFC72C);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Accessibility Focus Outline */
+:focus-visible {
+  outline: 2px solid #2E8B57;
+  outline-offset: 2px;
+}
