@@ -16,6 +16,7 @@ import {
   CampusResourceData
 } from "@/lib/api";
 import { AICoachChat } from "./AICoachChat";
+import { PathwayScoreView } from "./PathwayScoreView";
 import {
   LayoutDashboard,
   Wallet,
@@ -27,14 +28,9 @@ import {
   Settings,
   User,
   TrendingUp,
-  CheckCircle,
-  AlertTriangle,
+  ShieldCheck,
   Sparkles,
-  Calendar,
-  DollarSign,
-  ArrowUpRight,
-  Clock,
-  ShieldCheck
+  Calendar
 } from "lucide-react";
 
 export function StudentPortal() {
@@ -125,7 +121,7 @@ export function StudentPortal() {
         {/* Dashboard Card Container */}
         <div className="glass-card rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
           
-          {/* Navigation Bar for all 10 pages */}
+          {/* Navigation Bar */}
           <div className="flex bg-midnight-dark/90 border-b border-white/10 overflow-x-auto p-1 scrollbar-none">
             {tabs.map((t) => {
               const IconComp = t.icon;
@@ -178,9 +174,8 @@ export function StudentPortal() {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                  {/* Left Column: Pathway Score & Upcoming Bills */}
+                  {/* Left Column: Score & Bills */}
                   <div className="lg:col-span-5 space-y-6">
-                    {/* Score Box */}
                     <div className="bg-midnight-dark/80 p-6 rounded-2xl border border-white/10 text-center space-y-3">
                       <h3 className="font-heading font-bold text-white text-base">Financial Success Score</h3>
                       <div className="w-32 h-32 rounded-full border-8 border-emerald border-t-gold mx-auto flex items-center justify-center">
@@ -189,10 +184,11 @@ export function StudentPortal() {
                           <div className="text-[10px] text-gray-400">OUT OF 100</div>
                         </div>
                       </div>
-                      <p className="text-xs text-gray-300 italic">"On track for tuition installment #2. Net balance +${netBalance}/mo."</p>
+                      <button onClick={() => setActiveTab("score")} className="text-xs text-emerald-light font-bold hover:underline">
+                        View Detailed Score Breakdown →
+                      </button>
                     </div>
 
-                    {/* Upcoming Bills & Deadlines */}
                     <div className="bg-midnight-dark/80 p-5 rounded-2xl border border-white/10 space-y-4">
                       <h4 className="font-heading font-bold text-white text-sm flex items-center gap-2">
                         <Calendar className="w-4 h-4 text-gold-light" /> Upcoming Bills & Deadlines
@@ -211,9 +207,8 @@ export function StudentPortal() {
                     </div>
                   </div>
 
-                  {/* Right Column: Scholarships, Recommended Resources & Recent AI Chats */}
+                  {/* Right Column: Scholarships & AI Chats */}
                   <div className="lg:col-span-7 space-y-6">
-                    {/* Scholarships Preview */}
                     <div className="space-y-3">
                       <h4 className="font-heading font-bold text-white text-sm flex items-center gap-2">
                         <Award className="w-4 h-4 text-emerald-light" /> Matched Scholarships & Grants
@@ -229,7 +224,6 @@ export function StudentPortal() {
                       ))}
                     </div>
 
-                    {/* Recent AI Chats */}
                     <div className="space-y-3">
                       <h4 className="font-heading font-bold text-white text-sm flex items-center gap-2">
                         <Bot className="w-4 h-4 text-emerald-light" /> Recent AI Coach Chats
@@ -268,18 +262,7 @@ export function StudentPortal() {
             )}
 
             {/* 3. PATHWAY SCORE PAGE */}
-            {activeTab === "score" && (
-              <div className="max-w-2xl mx-auto space-y-6 text-center">
-                <h3 className="font-heading font-bold text-white text-2xl">Pathway Financial Success Score</h3>
-                <div className="w-40 h-40 rounded-full border-8 border-emerald border-t-gold mx-auto flex items-center justify-center">
-                  <div>
-                    <div className="font-heading font-extrabold text-4xl text-white">{profile.financial_success_score}</div>
-                    <div className="text-xs text-gray-400">OUT OF 100</div>
-                  </div>
-                </div>
-                <p className="text-sm text-gray-300">Your score is based on term aid package, savings discipline, and expense ratio.</p>
-              </div>
-            )}
+            {activeTab === "score" && <PathwayScoreView />}
 
             {/* 4. OPPORTUNITY HUB PAGE */}
             {activeTab === "opportunities" && (

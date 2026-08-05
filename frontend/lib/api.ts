@@ -1,5 +1,28 @@
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
+export interface CategoryScores {
+  budget_health: number;
+  savings: number;
+  debt: number;
+  financial_stability: number;
+  financial_aid: number;
+}
+
+export interface ScoreHistoryItem {
+  month: string;
+  score: number;
+}
+
+export interface PathwayScoreData {
+  overall_score: number;
+  status: "Healthy" | "Moderate" | "At-Risk";
+  category_scores: CategoryScores;
+  improvement_suggestions: string[];
+  recommendations: string[];
+  history: ScoreHistoryItem[];
+  engine_weights: Record<string, number>;
+}
+
 export interface BillData {
   id: string;
   name: string;
@@ -83,7 +106,53 @@ export interface UniversityAnalyticsData {
   risk_heatmap: Record<string, number>;
 }
 
-// 1. Fetch Student Profile (Real REST API Endpoint)
+// 1. Fetch Pathway Score Breakdown (From Backend Engine)
+export async function getPathwayScore(studentId: string = "std_101"): Promise<PathwayScoreData> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/students/${studentId}/pathway-score`, { cache: "no-store" });
+    if (!res.ok) throw new Error("Failed to fetch Pathway score");
+    return await res.json();
+  } catch {
+    return {
+      overall_score: 84,
+      status: "Healthy",
+      category_scores: {
+        budget_health: 88,
+        savings: 76,
+        debt: 93,
+        financial_stability: 85,
+        financial_aid: 90
+      },
+      improvement_suggestions: [
+        "Reduce non-essential dining expenses by $120/month.",
+        "Increase monthly savings contribution to hit 20% of net income."
+      ],
+      recommendations: [
+        "Apply dining plan optimization habits.",
+        "Set up automated recurring $50 weekly savings transfers."
+      ],
+      history: [
+        { month: "Jan 2026", score: 70 },
+        { month: "Feb 2026", score: 72 },
+        { month: "Mar 2026", score: 75 },
+        { month: "Apr 2026", score: 78 },
+        { month: "May 2026", score: 80 },
+        { month: "Jun 2026", score: 81 },
+        { month: "Jul 2026", score: 82 },
+        { month: "Aug 2026", score: 84 }
+      ],
+      engine_weights: {
+        weight_budget_health: 0.30,
+        weight_savings: 0.25,
+        weight_debt: 0.20,
+        weight_financial_stability: 0.15,
+        weight_financial_aid: 0.10
+      }
+    };
+  }
+}
+
+// 2. Fetch Student Profile
 export async function getStudentProfile(studentId: string = "std_101"): Promise<StudentProfileData> {
   try {
     const res = await fetch(`${API_BASE_URL}/students/${studentId}/profile`, { cache: "no-store" });
@@ -105,14 +174,13 @@ export async function getStudentProfile(studentId: string = "std_101"): Promise<
       financial_success_score: 84,
       upcoming_bills: [
         { id: "b_1", name: "Tuition Installment #2", amount: 1200.00, due_date: "2026-08-15", is_paid: false },
-        { id: "b_2", name: "Bookstore Course Credit", amount: 180.00, due_date: "2026-08-28", is_paid: false },
-        { id: "b_3", name: "Campus Housing Fee", amount: 950.00, due_date: "2026-09-01", is_paid: false }
+        { id: "b_2", name: "Bookstore Course Credit", amount: 180.00, due_date: "2026-08-28", is_paid: false }
       ]
     };
   }
 }
 
-// 2. Fetch Student Goals
+// 3. Fetch Goals
 export async function getStudentGoals(studentId: string = "std_101"): Promise<FinancialGoalData[]> {
   try {
     const res = await fetch(`${API_BASE_URL}/students/${studentId}/goals`, { cache: "no-store" });
@@ -120,14 +188,12 @@ export async function getStudentGoals(studentId: string = "std_101"): Promise<Fi
     return await res.json();
   } catch {
     return [
-      { id: "g_1", title: "Fall Semester Tuition Reserve", target_amount: 1500.00, current_amount: 1140.00, deadline: "2026-08-30", category: "Tuition" },
-      { id: "g_2", title: "Emergency Living Fund", target_amount: 1000.00, current_amount: 650.00, deadline: "2026-12-15", category: "Emergency" },
-      { id: "g_3", title: "Tech & Textbook Fund", target_amount: 400.00, current_amount: 320.00, deadline: "2026-08-20", category: "Academic" }
+      { id: "g_1", title: "Fall Semester Tuition Reserve", target_amount: 1500.00, current_amount: 1140.00, deadline: "2026-08-30", category: "Tuition" }
     ];
   }
 }
 
-// 3. Fetch Notifications
+// 4. Fetch Notifications
 export async function getStudentNotifications(studentId: string = "std_101"): Promise<NotificationAlertData[]> {
   try {
     const res = await fetch(`${API_BASE_URL}/students/${studentId}/notifications`, { cache: "no-store" });
@@ -135,13 +201,12 @@ export async function getStudentNotifications(studentId: string = "std_101"): Pr
     return await res.json();
   } catch {
     return [
-      { id: "n_1", title: "STEM Grant Matched", message: "You qualify for the $2,500 Women in STEM Excellence Award.", type: "award", created_at: new Date().toISOString(), is_read: false },
-      { id: "n_2", title: "Tuition Installment #2 Warning", message: "Installment of $1,200.00 is due on August 15.", type="warning", created_at: new Date().toISOString(), is_read: false }
+      { id: "n_1", title: "STEM Grant Matched", message: "You qualify for the $2,500 Women in STEM Excellence Award.", type: "award", created_at: new Date().toISOString(), is_read: false }
     ];
   }
 }
 
-// 4. Fetch Recent AI Chats
+// 5. Fetch Recent AI Chats
 export async function getRecentAIChats(studentId: string = "std_101"): Promise<AIChatHistoryData[]> {
   try {
     const res = await fetch(`${API_BASE_URL}/students/${studentId}/ai-chats`, { cache: "no-store" });
@@ -149,13 +214,12 @@ export async function getRecentAIChats(studentId: string = "std_101"): Promise<A
     return await res.json();
   } catch {
     return [
-      { id: "c_1", question: "Can I afford next semester?", answer: "Based on your financial aid package of $3,500 and monthly net balance of $630, you have a projected surplus of $1,280.", timestamp: new Date().toISOString() },
-      { id: "c_2", question: "What scholarships match my profile?", answer: "I matched 3 high-probability awards: STEM Award ($2,500), Dean's Award ($3,000), Emergency Grant ($750).", timestamp: new Date().toISOString() }
+      { id: "c_1", question: "Can I afford next semester?", answer: "Based on your financial aid package of $3,500, you have a surplus.", timestamp: new Date().toISOString() }
     ];
   }
 }
 
-// 5. Query AI Financial Coach
+// 6. Query AI Coach
 export async function queryAICoach(question: string, studentId: string = "std_101"): Promise<AICoachResponseData> {
   try {
     const res = await fetch(`${API_BASE_URL}/ai-coach/query`, {
@@ -168,14 +232,14 @@ export async function queryAICoach(question: string, studentId: string = "std_10
   } catch {
     return {
       question,
-      answer: "Based on your student financial aid package of $3,500 and current income of $2,450/mo, you have a healthy surplus.",
+      answer: "Based on your aid package, you have a healthy surplus.",
       confidence_score: 0.96,
-      suggested_actions: ["Review Scholarships Tab", "Book Bursar Consultation"]
+      suggested_actions: ["Review Scholarships Tab"]
     };
   }
 }
 
-// 6. Fetch Scholarships
+// 7. Fetch Scholarships
 export async function getScholarships(): Promise<ScholarshipData[]> {
   try {
     const res = await fetch(`${API_BASE_URL}/opportunities/scholarships`, { cache: "no-store" });
@@ -183,13 +247,12 @@ export async function getScholarships(): Promise<ScholarshipData[]> {
     return await res.json();
   } catch {
     return [
-      { id: "sch_1", title: "Women in STEM Excellence Scholarship", provider: "National Science Foundation", award_amount: 2500.00, deadline: "2026-08-30", match_rate: 98, description: "Merit grant for undergraduate STEM leaders in Computer Science." },
-      { id: "sch_2", title: "Dean's Academic Leadership Award", provider: "State University Alumni Fund", award_amount: 3000.00, deadline: "2026-09-15", match_rate: 94, description: "Awarded to juniors with strong academic performance." }
+      { id: "sch_1", title: "Women in STEM Excellence Scholarship", provider: "National Science Foundation", award_amount: 2500.00, deadline: "2026-08-30", match_rate: 98, description: "Merit grant for STEM leaders." }
     ];
   }
 }
 
-// 7. Fetch Campus Resources
+// 8. Fetch Campus Resources
 export async function getCampusResources(): Promise<CampusResourceData[]> {
   try {
     const res = await fetch(`${API_BASE_URL}/opportunities/campus-resources`, { cache: "no-store" });
@@ -197,13 +260,12 @@ export async function getCampusResources(): Promise<CampusResourceData[]> {
     return await res.json();
   } catch {
     return [
-      { id: "res_1", name: "Campus Food Pantry", category: "Nutrition Support", location: "Student Center Rm 102", contact_email: "pantry@state.edu", description: "Free confidential groceries and meal vouchers for enrolled students." },
-      { id: "res_2", name: "Emergency Housing Support", category: "Housing Assistance", location: "Bursar & Housing Office", contact_email: "housing-aid@state.edu", description: "Short-term emergency housing grants and off-campus rent assistance." }
+      { id: "res_1", name: "Campus Food Pantry", category: "Nutrition Support", location: "Student Center Rm 102", contact_email: "pantry@state.edu", description: "Free groceries." }
     ];
   }
 }
 
-// 8. Fetch University Analytics
+// 9. Fetch University Analytics
 export async function getUniversityAnalytics(universityId: string = "a0eebc99"): Promise<UniversityAnalyticsData> {
   try {
     const res = await fetch(`${API_BASE_URL}/universities/${universityId}/analytics`, { cache: "no-store" });
@@ -217,9 +279,7 @@ export async function getUniversityAnalytics(universityId: string = "a0eebc99"):
       graduation_success_rate: 96.8,
       risk_heatmap: {
         transportation_challenges_pct: 38,
-        emergency_aid_requests_pct: 62,
-        unfunded_tuition_gap_pct: 54,
-        food_insecurity_queries_pct: 21
+        emergency_aid_requests_pct: 62
       }
     };
   }
