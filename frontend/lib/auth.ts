@@ -6,7 +6,7 @@ export interface UserSession {
   full_name: string;
   role: UserRole;
   university_id?: string;
-  is_verified: bool;
+  is_verified: boolean;
 }
 
 export interface AuthTokens {
