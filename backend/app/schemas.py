@@ -1,13 +1,58 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field
 from typing import List, Optional
 from datetime import date, datetime
 
+# System & Health
 class HealthCheckResponse(BaseModel):
     status: str
     environment: str
     version: str
     timestamp: datetime
 
+# AUTHENTICATION SCHEMAS
+class RegisterRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(..., min_length=8)
+    full_name: str
+    role: str = Field("student", description="student | staff | institution_admin | platform_admin")
+    university_domain: Optional[str] = "state.edu"
+    major: Optional[str] = None
+    academic_year: Optional[str] = None
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+
+class TokenResponse(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: str = "bearer"
+    expires_in: int = 1800
+    user: "UserResponse"
+
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str = Field(..., min_length=8)
+
+class VerifyEmailRequest(BaseModel):
+    token: str
+
+class UserResponse(BaseModel):
+    id: str
+    email: str
+    full_name: str
+    role: str
+    university_id: Optional[str] = None
+    is_verified: bool = False
+    is_active: bool = True
+
+# STUDENT & ACADEMIC SCHEMAS
 class StudentProfile(BaseModel):
     id: str
     full_name: str

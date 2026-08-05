@@ -1,25 +1,52 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { StatsCards } from "@/components/StatsCards";
 import { StudentPortal } from "@/components/StudentPortal";
 import { UniversityAnalytics } from "@/components/UniversityAnalytics";
-import { Shield, Check, GraduationCap, Building2, X } from "lucide-react";
+import { AuthModal } from "@/components/AuthModal";
+import { getCurrentUser, clearAuthSession, UserSession } from "@/lib/auth";
+import { Shield, Check, GraduationCap, Building2, X, LogOut, User } from "lucide-react";
 
 export default function Home() {
   const [demoModalOpen, setDemoModalOpen] = useState(false);
-  const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [userSession, setUserSession] = useState<UserSession | null>(null);
+
+  useEffect(() => {
+    setUserSession(getCurrentUser());
+  }, []);
+
+  const handleLogout = () => {
+    clearAuthSession();
+    setUserSession(null);
+  };
 
   return (
     <main className="min-h-screen bg-midnight-dark text-white relative">
       {/* Navbar */}
       <Navbar
         onOpenDemoModal={() => setDemoModalOpen(true)}
-        onOpenLoginModal={() => setLoginModalOpen(true)}
+        onOpenLoginModal={() => setAuthModalOpen(true)}
       />
+
+      {/* User Session Banner if Authenticated */}
+      {userSession && (
+        <div className="pt-24 pb-2 bg-emerald/20 border-b border-emerald/30">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs font-semibold text-emerald-light">
+            <div className="flex items-center gap-2">
+              <User className="w-4 h-4" />
+              <span>Authenticated Session: <strong>{userSession.full_name}</strong> ({userSession.email}) · Role: <span className="uppercase font-bold">{userSession.role}</span></span>
+            </div>
+            <button onClick={handleLogout} className="flex items-center gap-1 hover:underline text-white">
+              <LogOut className="w-3.5 h-3.5" /> Sign Out
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Hero Section */}
       <Hero onOpenDemoModal={() => setDemoModalOpen(true)} />
@@ -176,21 +203,14 @@ export default function Home() {
         </div>
       )}
 
-      {/* Login Modal */}
-      {loginModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="glass-card rounded-3xl p-8 max-w-md w-full relative border border-white/20 text-center space-y-4">
-            <button onClick={() => setLoginModalOpen(false)} className="absolute top-4 right-4 text-gray-400 hover:text-white">
-              <X className="w-5 h-5" />
-            </button>
-            <h3 className="font-heading font-bold text-white text-xl">Student & Staff Login</h3>
-            <p className="text-xs text-gray-300">Sign in securely using your university Single Sign-On credentials.</p>
-            <button onClick={() => setLoginModalOpen(false)} className="w-full py-3 bg-white/10 border border-white/20 rounded-full text-white font-semibold text-sm hover:bg-white/20 transition-all flex items-center justify-center gap-2">
-              <Building2 className="w-4 h-4 text-gold-light" /> Sign in with Campus SSO
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Production Auth Modal */}
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        onSuccess={(user) => {
+          setUserSession(user);
+        }}
+      />
     </main>
   );
 }

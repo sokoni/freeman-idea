@@ -1,12 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
-from app.routers import health, students, ai_coach, opportunities, universities
+from app.routers import health, auth, students, ai_coach, opportunities, universities
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
-    description="Pathway AI Student Financial Success REST API",
+    description="Pathway AI Student Financial Success REST API with JWT Authentication & RBAC",
     docs_url="/docs",
     redoc_url="/redoc"
 )
@@ -14,7 +14,7 @@ app = FastAPI(
 # CORS Middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Production config allows all origins or settings.CORS_ORIGINS
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -23,6 +23,7 @@ app.add_middleware(
 # Register Router Modules under /api/v1
 API_PREFIX = "/api/v1"
 app.include_router(health.router, prefix=API_PREFIX)
+app.include_router(auth.router, prefix=API_PREFIX)
 app.include_router(students.router, prefix=API_PREFIX)
 app.include_router(ai_coach.router, prefix=API_PREFIX)
 app.include_router(opportunities.router, prefix=API_PREFIX)
